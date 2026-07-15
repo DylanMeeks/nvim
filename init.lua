@@ -89,7 +89,7 @@ vim.pack.add({
     -- { src = "https://github.com/ThePrimeagen/vim-be-good.git" }, -- fun learning game
 
     -- Snippets
-    { src = "https://github.com/L3MON4D3/LuaSnip" },
+    -- { src = "https://github.com/L3MON4D3/LuaSnip" },
 
     -- Better Shell Commands
     { src = "https://github.com/juniorsundar/cling.nvim" },
@@ -121,7 +121,7 @@ vim.pack.add({
 
     -- preview for typst, latex, etc.
     -- { src = "https://github.com/chomosuke/typst-preview.nvim" },
-    { src = "https://github.com/barrettruth/preview.nvim" },
+    -- { src = "https://github.com/barrettruth/preview.nvim" },
 })
 
 local update_plugins = function ()
@@ -300,13 +300,13 @@ vim.lsp.enable({
     -- "marksman", -- musl support problems
     "ruff",
     "ty",
-    "svls",
-    "verible",
-    "veridian",
+    -- "svls",
+    -- "verible",
+    -- "veridian",
     "zls",
     "tinymist",
-    -- "rust_analyzer",
-    -- "gopls",
+    "rust_analyzer",
+    "gopls",
 })
 
 vim.diagnostic.config({
@@ -481,6 +481,7 @@ vim.keymap.set("n", "<leader>fm", builtin.man_pages, { desc = "Telescope man pag
 -- LuaSnip
 -- -----------------------------------------------------
 -- https://ejmastnak.com/tutorials/vim-latex/luasnip/
+--[[
 require("luasnip").setup({ enable_autosnippets = true })
 require("luasnip.loaders.from_lua").load({
     paths = vim.fn.stdpath("config") .. "/snippets",
@@ -498,6 +499,7 @@ vim.keymap.set({ "i", "s" }, "<C-K>", function ()
                    ls.jump(-1)
                end,
                { silent = true })
+--]]
 
 -- -----------------------------------------------------
 -- Statusline
