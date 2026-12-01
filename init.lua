@@ -199,6 +199,9 @@ require("mason").setup({})
 require("conform").setup({
     format_on_save = nil,
     lsp_format = { "fallback" },
+    formatters = {
+      mdslw = { prepend_args = { "--stdin-filepath", "$FILENAME" } },
+    },
     formatters_by_ft = {
         c = { "clang-format", lsp_format = "fallback" },
         cpp = { "clang-format", lsp_format = "fallback" },
@@ -210,6 +213,7 @@ require("conform").setup({
         toml = { "tombi" },
         nix = { "nixfmt" },
         zig = { "zigfmt" },
+        markdown = { "mdformat", "mdslw", "mdsf" },
     },
 })
 vim.keymap.set("n", "<leader>bf",
@@ -223,7 +227,7 @@ vim.lsp.enable({
     "clangd",
     "emmylua_ls",
     -- "lua_ls",
-    -- "marksman", -- musl support problems
+    "marksman",
     "ruff",
     "ty",
     -- "svls",
