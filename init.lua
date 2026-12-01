@@ -83,16 +83,7 @@ vim.api.nvim_create_autocmd({ "PackChanged" }, {
 
 vim.pack.add({
 
-    -- Misc
-    -- { src = "https://github.com/uhs-robert/sshfs.nvim" }, -- cool fs mount over ssh
-    -- { src = "https://github.com/meznaric/key-analyzer.nvim.git" }, -- show what keys are used
-    -- { src = "https://github.com/ThePrimeagen/vim-be-good.git" }, -- fun learning game
-
-    -- Snippets
-    -- { src = "https://github.com/L3MON4D3/LuaSnip" },
-
     -- Better Shell Commands
-    -- { src = "https://github.com/juniorsundar/cling.nvim" },
     { src = "https://github.com/ej-shafran/compile-mode.nvim.git" },
 
     -- Navigation
@@ -101,7 +92,6 @@ vim.pack.add({
     { src = "https://github.com/stevearc/oil.nvim" },
 
     -- LSP and formatting
-    { src = "https://github.com/mason-org/mason.nvim",            version = "v2.2.1" },
     { src = "https://github.com/stevearc/conform.nvim" },
 
     -- Color theme
@@ -113,15 +103,11 @@ vim.pack.add({
     { src = "https://github.com/MunifTanjim/nui.nvim" },          -- Dep for hunk
 
     -- VCS
-    { src = "https://github.com/sindrets/diffview.nvim" }, -- Dep for neogit (optional)
-    -- { src = "https://github.com/ruifm/gitlinker.nvim" },
-    { src = "https://github.com/NeogitOrg/neogit" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
+    { src = "https://github.com/sindrets/diffview.nvim" }, -- Dep for neogit (optional)
+    { src = "https://github.com/NeogitOrg/neogit" },
     { src = "https://github.com/julienvincent/hunk.nvim" },
 
-    -- preview for typst, latex, etc.
-    -- { src = "https://github.com/chomosuke/typst-preview.nvim" },
-    -- { src = "https://github.com/barrettruth/preview.nvim" },
 })
 
 local update_plugins = function ()
@@ -155,11 +141,6 @@ vim.g.preview = {
 }
 
 -- -----------------------------------------------------
--- KeyAnalyzer to show keymaps
--- -----------------------------------------------------
--- require("key-analyzer").setup({ promotion = false })
-
--- -----------------------------------------------------
 -- Git and jj
 -- -----------------------------------------------------
 vim.api.nvim_create_user_command("DiffEditor",
@@ -176,210 +157,36 @@ vim.keymap.set("n", "<leader>gs",
                { silent = true, desc = "Neogit" })
 
 -- -----------------------------------------------------
--- Cling setup and JJ setup
--- -----------------------------------------------------
---[[
-local function strip_ansi(str)
-    return str:gsub("\27%[[0-9;]*m", "")
-end
-
-local function get_file_from_line(line)
-    local clean = strip_ansi(line)
-    local file = clean:match("^Modified regular file (.*):$")
-    if file then
-        return file, "Modified"
-    end
-    file = clean:match("^Added regular file (.*):$")
-    if file then
-        return file, "Added"
-    end
-    file = clean:match("^Removed regular file (.*):$")
-    if file then
-        return file, "Removed"
-    end
-    file = clean:match("^Renamed .* to (.*):$")
-    if file then
-        return file, "Renamed"
-    end
-    local _, b = clean:match("^diff %-%-git a/(.*) b/(.*)")
-    if b then
-        return b, "Git Diff"
-    end
-    return nil
-end
-
-local function populate_quickfix(buf)
-    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-    local qf_list = {}
-    local current_file = nil
-    local current_type = nil
-    local last_was_gap = true
-
-    for _, raw_line in ipairs(lines) do
-        local line = strip_ansi(raw_line)
-        local file, type = get_file_from_line(line)
-
-        if file then
-            current_file = vim.trim(file)
-            current_type = type
-            last_was_gap = true
-        elseif line:match("^%s*%.%.%.%s*$") then
-            last_was_gap = true
-        elseif current_file then
-            local old, new = line:match("^%s*([0-9]*)%s+([0-9]*):")
-            if old or new then
-                if last_was_gap then
-                    local lnum = tonumber(new) or tonumber(old) or 1
-                    local text = line:sub((line:find(":") or 0) + 1)
-                    table.insert(qf_list, {
-                        filename = current_file,
-                        lnum = lnum,
-                        text = string.format("[%s] %s", current_type or "Change", vim.trim(text)),
-                    })
-                    last_was_gap = false
-                end
-            end
-        end
-    end
-
-    if #qf_list > 0 then
-        vim.fn.setqflist(qf_list, "r")
-        vim.notify("Quickfix populated with " .. #qf_list .. " entries", vim.log.levels.INFO)
-        vim.cmd("copen")
-    else
-        vim.notify("No file headers or hunks found", vim.log.levels.WARN)
-    end
-end
-
-
-require("cling").setup({
-    wrappers = {
-        {
-            binary = "jj",
-            command = "JJ",
-            completion_cmd = "jj util completion bash",
-            keymaps = function (buf)
-                vim.keymap.set("n", "<C-q>",
-                               function ()
-                                   populate_quickfix(buf)
-                               end,
-                               { buffer = buf, silent = true, desc = "JJ: Move diffs to quickfix" })
-            end,
-        },
-    },
-})
-
-vim.keymap.set("n", "<leader>cc", "<CMD>Cling<CR>", { desc = "Emacs like compile command" })
---]]
-
--- -----------------------------------------------------
 -- compile-mode setup
 -- -----------------------------------------------------
 --@module "compile-mode"
 ---@type CompileModeOpts
 vim.g.compile_mode = {
-    -- The string to show in the compile prompt as a default.
-    -- For an empty prompt, you can use:
-    -- default_command = "",
-    -- To use different defaults based on filetype, you can use a table:
-    -- default_command = {
-    --   python = "python %",
-    --   lua = "lua %",
-    --   javascript = "bun %",
-    --   typescript = "bun %",
-    --   c = "cc -o %:r % && ./%:r",
-    --   cpp = "cc -std=c++23 -o %:r % && ./%:r",
-    --   java = "javac % && java %:r",
-    --   go = "go run %",
-    -- },
-    -- A function which returns the default command string is also supported:
-    -- default_command = function()
-    --   local filetype = vim.bo.filetype
-    --   if filetype == "python" then
-    --     return "python %"
-    --   else
-    --     return "make -k "
-    --   end
-    -- end,
-    -- :h compile_mode.default_command
     default_command = "make -k ",
-    -- Use `baleia` for parsing ANSI escape codes in the output.
-    -- :h compile_mode.baleia_setup
     baleia_setup = false,
-    -- Expand commands, like `:!` (e.g. `:Compile echo %`)
-    -- :h compile_mode.bang_expansion
     bang_expansion = false,
-    -- Configure additional entering/leaving directory regexes.
-    -- :h compile-mode.directory_change_matchers
     directory_change_matchers = {},
-    -- Configure additional error regexes.
-    -- :h compile-mode-errors
     error_regexp_table = {},
-    -- List of filename regexes to ignore errors from.
-    -- :h compile-mode.error_ignore_file_list
     error_ignore_file_list = {},
-    -- The minimum error level to jump to.
-    -- :h compile-mode.error_threshold
     error_threshold = require("compile-mode").level.WARNING,
-    -- Automatically jump to the first error.
-    -- :h compile-mode.auto_jump_to_first_error
     auto_jump_to_first_error = false,
-    -- How long to highlight an error's location when jumping to it.
-    -- :h compile-mode.error_locus_highlight
     error_locus_highlight = 500,
-    -- Use Neovim diagnostics instead of opening the compilation buffer.
-    -- :h compile-mode.use_diagnostics
     use_diagnostics = false,
-    -- Default to calling `:Compile` for `:Recompile`
-    -- when there's no previous command.
-    -- :h compile-mode.recompile_no_fail
     recompile_no_fail = false,
-    -- Ask to save unsaved buffers before compiling.
-    -- :h compile-mode.ask_about_save
     ask_about_save = true,
-    -- Ask to interrupt already running commands.
-    -- :h compile-mode.ask_to_interrupt
     ask_to_interrupt = true,
-    -- The name for the compilation buffer.
-    -- :h compile-mode.buffer_name
     buffer_name = "*compilation*",
-    -- The format for the time information
-    -- at the top of the compilation buffer
-    -- :h compile-mode.time_format
     time_format = "%a %b %e %H:%M:%S",
-    -- Maximum number of lines allowed in the compilation buffer.
-    -- :h compile-mode.max_lines
     max_lines = nil,
-    -- List of regexes to hide from the output.
-    -- :h compile-mode.hidden_output
     hidden_output = {},
-    -- A table of environment variables to pass to commands.
-    -- :h compile-mode.environment
     environment = nil,
-    -- Clear all environment variables for each command.
-    -- :h compile-mode.clear_environment
     clear_environment = false,
-    -- Fix compilation for plugins like `nvim-cmp`.
-    -- :h compile-mode.input_word_completion
     input_word_completion = false,
-    -- Hide the compliation buffer.
-    -- :h compile-mode.hidden_buffer
     hidden_buffer = false,
-    -- Automatically focus the compilation buffer.
-    -- :h compile-mode.focus_compilation_buffer
     focus_compilation_buffer = false,
-    -- Automatically move the cursor to the end of the compilation buffer.
-    -- :h compile-mode.auto_scroll
     auto_scroll = true,
-    -- Jump back past the end/beginning of the errors
-    -- with `:NextError`/`:PrevError`
-    -- :h compile-mode.use_circular_error_navigation
     use_circular_error_navigation = false,
-    -- Print debug information.
-    -- :h compile-mode.debug
     debug = false,
-    -- Use a pseudo terminal for command execution.
-    -- :h compile-mode.use_pseudo_terminal
     use_pseudo_terminal = false,
 }
 vim.keymap.set("n", "<leader>cc", "<CMD>Compile<CR>", { desc = "Emacs like compile command" })
