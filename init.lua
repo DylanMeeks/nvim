@@ -399,6 +399,10 @@ require("conform").setup({
         rust = { "rustfmt", lsp_format = "fallback" },
         lua = { lsp_format = "first" },
         verilog = { "verible", lsp_format = "fallback" },
+        cmake = { "gersemi" },
+        toml = { "tombi" },
+        nix = { "nixfmt" },
+        zig = { "zigfmt" },
     },
 })
 vim.keymap.set("n", "<leader>bf",
