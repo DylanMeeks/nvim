@@ -691,7 +691,7 @@ require("autocmds")
 -- Neovide specific config
 -- -----------------------------------------------------
 if vim.g.neovide then
-    vim.o.guifont = "CaskaydiaCove Nerd Font:h10"
+    vim.o.guifont = "Sarasa Mono SC,Symbols Nerd Font Mono:h10"
     vim.g.neovide_cursor_animation_length = 0
     vim.g.neovide_cursor_animate_in_insert_mode = false
     vim.g.neovide_cursor_animate_command_line = false
