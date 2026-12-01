@@ -1,6 +1,5 @@
 return {
-	--cmd = { 'lua-language-server' },
-	cmd = { vim.fn.stdpath("data") .. "/mason/bin/" .. "ocamllsp" },
+	cmd = { "ocamllsp" },
 	filetypes = {
 		"ocaml",
 		"ocaml.interface",

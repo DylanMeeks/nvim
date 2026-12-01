@@ -1,6 +1,6 @@
 ---@type vim.lsp.Config
 return {
-	cmd = { vim.fn.stdpath("data") .. "/mason/bin/" .. "pyright-langserver", "--stdio" },
+	cmd = { "pyright-langserver", "--stdio" },
 	filetypes = { "python" },
 	root_markers = {
 		"pyproject.toml",

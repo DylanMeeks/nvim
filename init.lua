@@ -194,8 +194,6 @@ vim.keymap.set("n", "<leader>cc", "<CMD>Compile<CR>", { desc = "Emacs like compi
 -- -----------------------------------------------------
 -- LSP and formatting
 -- -----------------------------------------------------
-require("mason").setup({})
-
 require("conform").setup({
     format_on_save = nil,
     lsp_format = { "fallback" },
@@ -214,6 +212,9 @@ require("conform").setup({
         nix = { "nixfmt" },
         zig = { "zigfmt" },
         markdown = { "mdformat", "mdslw", "mdsf" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
+        kdl = { "kdlfmt" },
     },
 })
 vim.keymap.set("n", "<leader>bf",
@@ -224,11 +225,14 @@ vim.keymap.set("n", "<leader>bf",
 
 vim.lsp.enable({
     "autotools_ls",
+    "bashls",
     "clangd",
     "emmylua_ls",
     -- "lua_ls",
     "marksman",
+    "nixd",
     "ruff",
+    "tombi",
     "ty",
     -- "svls",
     -- "verible",

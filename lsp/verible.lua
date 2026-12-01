@@ -11,8 +11,7 @@
 
 ---@type vim.lsp.Config
 return {
-    cmd = { vim.fn.stdpath("data") .. "/mason/bin/" .. "verible-verilog-ls" },
-    -- cmd = { 'verible-verilog-ls' },
+    cmd = { "verible-verilog-ls" },
     filetypes = { 'systemverilog', 'verilog' },
     root_markers = { '.git' },
 }

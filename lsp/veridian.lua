@@ -18,7 +18,6 @@
 
 ---@type vim.lsp.Config
 return {
-    -- cmd = { vim.fn.stdpath("data") .. "/mason/bin/" .. "veridian" },
     cmd = { "veridian" },
     filetypes = { 'systemverilog', 'verilog' },
     root_markers = { '.git' },
